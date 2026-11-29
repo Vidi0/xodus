@@ -6,6 +6,7 @@ use msixvc_common::parse::BinaryTryParse;
 use std::borrow::Borrow;
 
 use rsa::PublicKey;
+use rsa::pkcs8::{EncodePublicKey, LineEnding};
 use rsa::sha2::{Digest, Sha256};
 use tokio::io::{AsyncRead, AsyncReadExt};
 
@@ -68,6 +69,10 @@ impl HeaderVerifier {
     /// Try to unlock the verifier with the provided public key.
     pub fn unlock<'a>(&'a self, key: &PublicKey) -> Option<RawMsixvcHeader<'a>> {
         if self.check(key) {
+            tracing::trace!(
+                public_key = key.to_public_key_pem(LineEnding::LF).unwrap_or_default(),
+                "successful MSIXVC header verification"
+            );
             Some(self.unverified())
         } else {
             None
@@ -86,6 +91,8 @@ impl HeaderVerifier {
                 return Some(header);
             }
         }
+
+        tracing::warn!("all RSA keys failed MSIXVC header verification");
 
         None
     }
