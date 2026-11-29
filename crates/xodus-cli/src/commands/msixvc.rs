@@ -1,3 +1,5 @@
+use xodus::bcrypt::microsoft_public_keys_iter;
+
 use std::process::ExitCode;
 use tokio::fs::File;
 
@@ -18,7 +20,7 @@ pub async fn run(path: String) -> ExitCode {
         }
     };
 
-    let header = match verifier.unlock_any(&[]) {
+    let header = match verifier.unlock_any(microsoft_public_keys_iter()) {
         Some(h) => h,
         None => {
             tracing::error!("Failed to verify MSIXVC header: {verifier:?}");
