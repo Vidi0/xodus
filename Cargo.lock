@@ -3432,6 +3432,9 @@ dependencies = [
 [[package]]
 name = "msixvc-new"
 version = "0.1.0"
+dependencies = [
+ "msixvc-common",
+]
 
 [[package]]
 name = "multimap"
