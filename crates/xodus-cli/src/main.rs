@@ -83,8 +83,12 @@ enum SubCommand {
     SpLicense {
         block: String,
     },
-    /// WIP
+    /// Actions for MSIXVC packages.
     Msixvc {
+        #[command(subcommand)]
+        action: MsixvcAction,
+
+        /// Path to the MSIXVC package.
         path: String,
     },
 }
@@ -104,6 +108,23 @@ enum ClepAction {
     Decrypt {
         /// Base64-encoded, obfuscated CLEP challenge data (2048 bytes)
         data: String,
+    },
+}
+
+#[derive(Subcommand)]
+enum MsixvcAction {
+    /// Print debug info about the package header.
+    Header,
+
+    /// Print debug info about the package sections.
+    Sections,
+
+    /// Extract User Data files into the provided folder.
+    ///
+    /// User Data files are those in the User Data section of the MSIXVC package.
+    ExtractUserData {
+        /// Output folder where the extracted files will be placed.
+        folder: String,
     },
 }
 
@@ -233,7 +254,13 @@ async fn main() -> ExitCode {
             ClepAction::Decrypt { data } => commands::clep::decrypt(data),
         },
         SubCommand::SpLicense { block } => commands::splicense::run(block),
-        SubCommand::Msixvc { path } => commands::msixvc::run(path).await,
+        SubCommand::Msixvc { path, action } => match action {
+            MsixvcAction::Header => commands::msixvc::header(path).await,
+            MsixvcAction::Sections => commands::msixvc::sections(path).await,
+            MsixvcAction::ExtractUserData { folder } => {
+                commands::msixvc::extract_user_data(path, folder).await
+            }
+        },
     };
 
     xodus::secrets::destroy_secrets();
