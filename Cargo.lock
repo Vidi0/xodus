@@ -3427,6 +3427,7 @@ dependencies = [
 name = "msixvc-new"
 version = "0.1.0"
 dependencies = [
+ "aes 0.9.4",
  "bitflags 2.13.2",
  "indexmap",
  "jiff 1.1.1",
