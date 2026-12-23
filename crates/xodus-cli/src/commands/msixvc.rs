@@ -144,3 +144,36 @@ pub async fn extract_user_data(package_path: String, output_folder: String) -> E
 
     ExitCode::SUCCESS
 }
+
+pub async fn xvc_info(path: String) -> ExitCode {
+    let mut file = match File::open(path).await {
+        Ok(f) => f,
+        Err(e) => {
+            tracing::error!("Failed to open MSIXVC file: {e:?}");
+            return ExitCode::FAILURE;
+        }
+    };
+
+    let Ok(header) = read_package_header(&mut file).await else {
+        return ExitCode::FAILURE;
+    };
+
+    let layout = header.layout();
+
+    if let Err(e) = layout.xvc_info().seek_reader(&mut file).await {
+        tracing::error!("Failed to seek file reader: {e:?}");
+        return ExitCode::FAILURE;
+    }
+
+    let xvc_info = match msixvc_new::xvc_info::XvcInfo::read(&mut file).await {
+        Ok(xvc_info) => xvc_info,
+        Err(e) => {
+            tracing::error!("Failed to read user data section: {e:?}");
+            return ExitCode::FAILURE;
+        }
+    };
+
+    println!("xvc_info: {xvc_info:#?}");
+
+    ExitCode::SUCCESS
+}

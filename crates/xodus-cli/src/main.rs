@@ -126,6 +126,8 @@ enum MsixvcAction {
         /// Output folder where the extracted files will be placed.
         folder: String,
     },
+
+    XvcInfo,
 }
 
 #[derive(Parser)]
@@ -260,6 +262,7 @@ async fn main() -> ExitCode {
             MsixvcAction::ExtractUserData { folder } => {
                 commands::msixvc::extract_user_data(path, folder).await
             }
+            MsixvcAction::XvcInfo => commands::msixvc::xvc_info(path).await,
         },
     };
 
